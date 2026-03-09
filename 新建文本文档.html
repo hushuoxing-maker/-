@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI企业文化墙提示词生成器 Pro</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
+
+body{
+background:linear-gradient(140deg,#0b1220,#1e293b);
+color:#e5e7eb;
+min-height:100vh;
+padding:30px 15px
+}
+
+.container{
+max-width:1100px;
+margin:auto
+}
+
+.header{
+text-align:center;
+margin-bottom:25px
+}
+
+.header h1{
+font-size:30px;
+margin-bottom:6px
+}
+
+.header p{
+opacity:.85;
+font-size:14px
+}
+
+.panel{
+background:#111827;
+border:1px solid #334155;
+border-radius:14px;
+padding:22px;
+margin-bottom:20px
+}
+
+label{
+display:block;
+font-size:14px;
+margin-bottom:6px;
+color:#cbd5e1
+}
+
+input,textarea,select{
+width:100%;
+background:#0f172a;
+border:1px solid #334155;
+border-radius:10px;
+padding:11px;
+color:#fff;
+margin-bottom:12px
+}
+
+textarea{
+min-height:120px;
+resize:vertical
+}
+
+button{
+cursor:pointer;
+border:none;
+border-radius:10px
+}
+
+.gen-btn{
+width:100%;
+padding:14px;
+background:linear-gradient(90deg,#0284c7,#0ea5e9);
+color:#fff;
+font-size:16px;
+font-weight:bold
+}
+
+.gen-btn:hover{
+opacity:.9
+}
+
+.result-item{
+background:#0f172a;
+border:1px solid #334155;
+border-radius:12px;
+padding:15px;
+margin-bottom:12px
+}
+
+.result-item h3{
+margin-bottom:8px
+}
+
+.result-item p{
+line-height:1.7;
+font-size:14px;
+white-space:pre-wrap
+}
+
+.actions{
+margin-top:10px
+}
+
+.copy-btn{
+padding:7px 12px;
+background:#0369a1;
+color:#fff;
+border-radius:7px;
+font-size:13px
+}
+
+.copy-all{
+margin:15px auto;
+display:block;
+padding:10px 18px;
+background:#0891b2;
+color:#fff
+}
+
+.export-btn{
+margin:8px auto;
+display:block;
+padding:10px 18px;
+background:#4f46e5;
+color:#fff
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>AI企业文化墙提示词生成器 Pro</h1>
+<p>输入企业信息，一键生成专业AI生图提示词</p>
+</div>
+
+<div class="panel">
+
+<label>公司行业</label>
+<input id="industry" placeholder="例如：科技公司 / 制造企业 / 金融机构">
+
+<label>文化墙类型</label>
+<select id="type">
+<option>企业介绍文化墙</option>
+<option>发展历程文化墙</option>
+<option>企业愿景文化墙</option>
+<option>企业价值观文化墙</option>
+<option>团队风采文化墙</option>
+<option>荣誉资质文化墙</option>
+<option>党建文化墙</option>
+<option>产品展示文化墙</option>
+</select>
+
+<label>文化墙主题</label>
+<input id="theme" placeholder="例如：创新驱动 · 协同成长">
+
+<label>文化墙内文</label>
+<textarea id="content" placeholder="粘贴企业愿景、价值观、介绍等"></textarea>
+
+<label>生成数量</label>
+<select id="count">
+<option value="20">20组</option>
+<option value="50">50组</option>
+<option value="100">100组</option>
+</select>
+
+<button class="gen-btn" onclick="generate()">生成提示词</button>
+
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+function random(arr){
+return arr[Math.floor(Math.random()*arr.length)]
+}
+
+const styles={
+
+tone:[
+"现代商务高级感",
+"稳重大气企业风",
+"极简科技企业风",
+"高端总部空间风格",
+"理性专业品牌视觉"
+],
+
+colors:[
+"深蓝与银灰主色",
+"企业蓝与浅灰主色",
+"米白与深灰主色",
+"炭灰与金属银主色",
+"商务蓝与暖白主色"
+],
+
+materials:[
+"木饰面结合亚克力发光字",
+"烤漆板结合拉丝不锈钢字",
+"艺术涂料结合亚克力立体字",
+"木饰面底板结合金属字",
+"高密度烤漆板结合不锈钢包边"
+],
+
+lighting:[
+"顶部洗墙灯与隐藏灯带",
+"线性灯槽均匀照明",
+"中性光环境重点打光",
+"轨道灯结合灯带照明",
+"柔和商务照明"
+],
+
+layout:[
+"横向信息分区排版",
+"中轴对称版式",
+"三段式信息布局",
+"网格化排版",
+"时间轴发展布局"
+],
+
+scene:[
+"企业前厅主形象墙",
+"总部办公走廊展示墙",
+"会议区背景墙",
+"开放办公区入口墙",
+"接待大厅背景墙"
+]
+
+}
+
+function generate(){
+
+const industry=document.getElementById("industry").value
+const type=document.getElementById("type").value
+const theme=document.getElementById("theme").value
+const content=document.getElementById("content").value
+const count=parseInt(document.getElementById("count").value)
+
+if(!industry||!theme||!content){
+alert("请填写完整信息")
+return
+}
+
+const safeContent=content.replace(/\s+/g,' ').slice(0,180)
+
+const result=document.getElementById("result")
+result.innerHTML=""
+
+const all=[]
+
+for(let i=0;i<count;i++){
+
+const text=`${industry}${type}设计效果图，主题“${theme}”，真实企业办公空间，${random(styles.scene)}，一整面平整垂直墙体，正面视图front view，镜头与墙面保持垂直，整墙完整展示，无透视变形无倾斜；整体风格${random(styles.tone)}，配色${random(styles.colors)}，材质${random(styles.materials)}；版式采用${random(styles.layout)}，标题副标题层级清晰，文字为简体中文；内容包含企业介绍、愿景使命、核心价值观、发展历程、团队风采、荣誉资质等信息，重点文案为“${safeContent}”；灯光环境${random(styles.lighting)}，画面真实可落地施工。`
+
+all.push(text)
+
+const item=document.createElement("div")
+item.className="result-item"
+
+item.innerHTML=`
+<h3>第${i+1}组</h3>
+<p>${text}</p>
+<div class="actions">
+<button class="copy-btn" data="${text}">复制</button>
+</div>
+`
+
+result.appendChild(item)
+
+}
+
+const copyAll=document.createElement("button")
+copyAll.className="copy-all"
+copyAll.innerText="一键复制全部"
+
+copyAll.onclick=()=>{
+navigator.clipboard.writeText(all.join("\n\n"))
+alert("已复制全部提示词")
+}
+
+result.appendChild(copyAll)
+
+const exportBtn=document.createElement("button")
+exportBtn.className="export-btn"
+exportBtn.innerText="导出TXT文件"
+
+exportBtn.onclick=()=>{
+
+const blob=new Blob([all.join("\n\n")],{type:"text/plain"})
+const a=document.createElement("a")
+
+a.href=URL.createObjectURL(blob)
+a.download="文化墙提示词.txt"
+a.click()
+
+}
+
+result.appendChild(exportBtn)
+
+document.querySelectorAll(".copy-btn").forEach(btn=>{
+btn.onclick=()=>{
+navigator.clipboard.writeText(btn.getAttribute("data"))
+btn.innerText="已复制"
+setTimeout(()=>btn.innerText="复制",1000)
+}
+})
+
+}
+
+</script>
+
+</body>
+</html>
